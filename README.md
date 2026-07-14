@@ -29,4 +29,4 @@ This repository contains the **interactive case study page** — a demo showcase
 
 ## Contact
 
-Interested in the project or in working together? Reach out via [Upwork profile link] or [email].
+Interested in the project or in working together? Reach out via Interested in the project or in working together? Reach out via [(https://www.upwork.com/freelancers/~01b8574270ba1ad14c?mp_source=share)] or [mustafa.o.lodhi@gmail.com].
