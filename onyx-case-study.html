@@ -1,0 +1,2365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ONYX: Spatiotemporal AI Framework for Padel Analytics</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --void: #080A0F;
+    --court: #0D1117;
+    --panel: #111720;
+    --border: #1E2A38;
+    --onyx: #1A1F2E;
+    --accent: #00E5C0;
+    --accent2: #7B61FF;
+    --warn: #FFB347;
+    --text: #C8D6E5;
+    --muted: #5A7089;
+    --white: #F0F6FF;
+    --font-display: 'Space Grotesk', sans-serif;
+    --font-mono: 'Space Mono', monospace;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--void);
+    color: var(--text);
+    font-family: var(--font-display);
+    font-size: 16px;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 48px;
+    background: rgba(8,10,15,0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-logo {
+    font-family: var(--font-mono);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: 0.08em;
+  }
+  .nav-links { display: flex; gap: 32px; }
+  .nav-links a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--accent); }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 120px 48px 80px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -200px; right: -200px;
+    width: 700px; height: 700px;
+    background: radial-gradient(circle, rgba(0,229,192,0.06) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero::after {
+    content: '';
+    position: absolute;
+    bottom: -100px; left: -100px;
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(123,97,255,0.05) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .hero-eyebrow {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--accent);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .hero-eyebrow::before {
+    content: '';
+    width: 40px; height: 1px;
+    background: var(--accent);
+  }
+
+  .hero h1 {
+    font-size: clamp(48px, 7vw, 96px);
+    font-weight: 700;
+    line-height: 1.0;
+    color: var(--white);
+    letter-spacing: -0.03em;
+    margin-bottom: 8px;
+  }
+  .hero h1 .accent { color: var(--accent); }
+
+  .hero-subtitle {
+    font-size: clamp(16px, 2vw, 22px);
+    color: var(--muted);
+    font-weight: 300;
+    margin-bottom: 48px;
+    max-width: 600px;
+    letter-spacing: 0.02em;
+  }
+
+  .hero-stats {
+    display: flex;
+    gap: 48px;
+    flex-wrap: wrap;
+    margin-bottom: 56px;
+  }
+  .stat-item { }
+  .stat-value {
+    font-family: var(--font-mono);
+    font-size: 36px;
+    font-weight: 700;
+    color: var(--white);
+    line-height: 1;
+  }
+  .stat-value span { color: var(--accent); }
+  .stat-label {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-top: 4px;
+  }
+
+  .hero-tags {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .tag {
+    padding: 6px 14px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    font-size: 12px;
+    font-family: var(--font-mono);
+    color: var(--muted);
+    letter-spacing: 0.05em;
+  }
+  .tag.highlight { border-color: var(--accent); color: var(--accent); }
+
+  /* ── COURT ANIMATION ── */
+  .court-visual {
+    position: absolute;
+    right: 48px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: min(420px, 40vw);
+    opacity: 0.6;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .hero > *:not(.court-visual):not(.scan-line) {
+    position: relative;
+    z-index: 1;
+  }
+  @media (max-width: 900px) {
+    .court-visual { display: none; }
+    .hero { padding: 100px 24px 60px; }
+    section { padding: 60px 24px; }
+    nav { padding: 16px 24px; }
+    .nav-links { display: none; }
+    .hero-stats { gap: 24px; }
+    .map-grid, .contrib-grid, .metrics-grid { grid-template-columns: 1fr; }
+    .demo-body { grid-template-columns: 1fr; }
+    .arch-grid { grid-template-columns: 1fr; }
+    footer { flex-direction: column; gap: 8px; }
+  }
+
+  /* ── SECTIONS ── */
+  section {
+    padding: 100px 48px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  .section-eyebrow {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+  .section-title {
+    font-size: clamp(28px, 4vw, 48px);
+    font-weight: 700;
+    color: var(--white);
+    letter-spacing: -0.02em;
+    margin-bottom: 20px;
+    line-height: 1.1;
+  }
+  .section-body {
+    color: var(--text);
+    font-size: 16px;
+    line-height: 1.8;
+    max-width: 720px;
+    margin-bottom: 56px;
+  }
+
+  /* ── DIVIDER ── */
+  .divider {
+    width: 100%;
+    height: 1px;
+    background: var(--border);
+    margin: 0;
+  }
+
+  /* ── PIPELINE ── */
+  .pipeline {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    margin-bottom: 64px;
+  }
+  .pipeline-stage {
+    background: var(--panel);
+    padding: 28px 24px;
+    position: relative;
+  }
+  .pipeline-stage::after {
+    content: '→';
+    position: absolute;
+    right: -14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--accent);
+    font-size: 18px;
+    z-index: 2;
+  }
+  .pipeline-stage:last-child::after { display: none; }
+  .stage-num {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 0.15em;
+    margin-bottom: 10px;
+  }
+  .stage-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--white);
+    margin-bottom: 8px;
+  }
+  .stage-detail {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  /* ── CONTRIBUTIONS ── */
+  .contrib-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 24px;
+    margin-bottom: 64px;
+  }
+  .contrib-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 32px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.3s;
+  }
+  .contrib-card:hover { border-color: var(--accent); }
+  .contrib-card.primary { border-color: rgba(0,229,192,0.3); }
+  .contrib-card.primary::before {
+    content: 'MY CONTRIBUTION';
+    position: absolute;
+    top: 16px; right: 16px;
+    font-family: var(--font-mono);
+    font-size: 9px;
+    color: var(--accent);
+    letter-spacing: 0.15em;
+    background: rgba(0,229,192,0.1);
+    padding: 4px 8px;
+    border-radius: 3px;
+  }
+  .contrib-icon {
+    font-size: 28px;
+    margin-bottom: 16px;
+  }
+  .contrib-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--white);
+    margin-bottom: 10px;
+  }
+  .contrib-desc {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.7;
+  }
+  .contrib-tech {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 16px;
+  }
+  .tech-pill {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    padding: 3px 8px;
+    background: var(--onyx);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    color: var(--muted);
+  }
+  .tech-pill.mine { border-color: var(--accent); color: var(--accent); }
+
+  /* ── METRICS ── */
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 20px;
+    margin-bottom: 64px;
+  }
+  .metric-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 28px 24px;
+    text-align: center;
+  }
+  .metric-big {
+    font-family: var(--font-mono);
+    font-size: 42px;
+    font-weight: 700;
+    color: var(--white);
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+  .metric-big .unit { font-size: 22px; color: var(--accent); }
+  .metric-name {
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .metric-sub { font-size: 11px; color: var(--muted); opacity: 0.6; }
+
+  /* ── DEMO ── */
+  .demo-wrapper {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 64px;
+  }
+  .demo-header {
+    padding: 16px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--onyx);
+  }
+  .demo-dot { width: 10px; height: 10px; border-radius: 50%; }
+  .demo-dot.r { background: #FF5F56; }
+  .demo-dot.y { background: #FFBD2E; }
+  .demo-dot.g { background: #27C93F; }
+  .demo-title {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--muted);
+    margin-left: 8px;
+    letter-spacing: 0.05em;
+  }
+
+  .demo-body {
+    padding: 32px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+  }
+
+  @media (max-width: 768px) {
+    .demo-body { grid-template-columns: 1fr; }
+    .hero { padding: 100px 24px 60px; }
+    .court-visual { display: none; }
+    section { padding: 60px 24px; }
+    nav { padding: 16px 24px; }
+    .nav-links { display: none; }
+  }
+
+  /* Court canvas */
+  .court-panel { }
+  .court-panel h3 {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--white);
+    margin-bottom: 4px;
+    letter-spacing: 0.03em;
+  }
+  .court-panel p {
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 16px;
+  }
+
+  canvas {
+    width: 100%;
+    border-radius: 6px;
+    display: block;
+    cursor: crosshair;
+  }
+
+  /* Controls */
+  .controls-panel { display: flex; flex-direction: column; gap: 20px; }
+  .ctrl-group label {
+    display: block;
+    font-size: 11px;
+    font-family: var(--font-mono);
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .player-select {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .player-btn {
+    padding: 8px 14px;
+    border: 1px solid var(--border);
+    background: var(--onyx);
+    border-radius: 4px;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.05em;
+  }
+  .player-btn:hover, .player-btn.active {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(0,229,192,0.08);
+  }
+  .player-btn.p2.active { border-color: var(--accent2); color: var(--accent2); background: rgba(123,97,255,0.08); }
+  .player-btn.p3.active { border-color: var(--warn); color: var(--warn); background: rgba(255,179,71,0.08); }
+  .player-btn.p4.active { border-color: #FF6B6B; color: #FF6B6B; background: rgba(255,107,107,0.08); }
+
+  .stroke-btns {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+  }
+  .stroke-btn {
+    padding: 7px 6px;
+    border: 1px solid var(--border);
+    background: var(--onyx);
+    border-radius: 4px;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+    letter-spacing: 0.03em;
+  }
+  .stroke-btn:hover, .stroke-btn.active {
+    border-color: var(--accent2);
+    color: var(--accent2);
+    background: rgba(123,97,255,0.08);
+  }
+
+  .action-btns { display: flex; gap: 10px; flex-wrap: wrap; }
+  .btn-primary {
+    padding: 10px 20px;
+    background: var(--accent);
+    border: none;
+    border-radius: 4px;
+    color: var(--void);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: 0.08em;
+    transition: opacity 0.2s;
+  }
+  .btn-primary:hover { opacity: 0.85; }
+  .btn-secondary {
+    padding: 10px 20px;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    cursor: pointer;
+    letter-spacing: 0.08em;
+    transition: all 0.2s;
+  }
+  .btn-secondary:hover { border-color: var(--muted); color: var(--text); }
+
+  /* Stats live panel */
+  .live-stats {
+    background: var(--onyx);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 16px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+  }
+  .live-stats-title {
+    color: var(--accent);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    font-size: 10px;
+  }
+  .shot-log {
+    max-height: 140px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .shot-entry {
+    display: flex;
+    justify-content: space-between;
+    color: var(--muted);
+    padding: 3px 0;
+    border-bottom: 1px solid rgba(30,42,56,0.5);
+    font-size: 10px;
+  }
+  .shot-entry .stype { color: var(--text); }
+  .shot-entry .sconf { color: var(--accent); }
+
+  /* Mode selector */
+  .mode-tabs {
+    display: flex;
+    gap: 0;
+    margin-bottom: 20px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .mode-tab {
+    flex: 1;
+    padding: 10px 16px;
+    background: var(--onyx);
+    border: none;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    cursor: pointer;
+    letter-spacing: 0.08em;
+    transition: all 0.2s;
+    text-align: center;
+  }
+  .mode-tab.active {
+    background: rgba(0,229,192,0.1);
+    color: var(--accent);
+  }
+
+  /* ── ARCHITECTURE ── */
+  .arch-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    margin-bottom: 48px;
+  }
+  .arch-cell {
+    background: var(--panel);
+    padding: 24px;
+  }
+  .arch-layer {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--accent);
+    letter-spacing: 0.15em;
+    margin-bottom: 8px;
+  }
+  .arch-item {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--white);
+    margin-bottom: 6px;
+  }
+  .arch-detail { font-size: 11px; color: var(--muted); line-height: 1.6; }
+
+  /* ── COMPARISON TABLE ── */
+  .comp-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 64px;
+    font-size: 13px;
+  }
+  .comp-table th {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+  }
+  .comp-table td {
+    padding: 14px 16px;
+    border-bottom: 1px solid rgba(30,42,56,0.5);
+    color: var(--text);
+  }
+  .comp-table tr:last-child td { border-bottom: none; }
+  .comp-table tr.highlight td { background: rgba(0,229,192,0.05); color: var(--white); font-weight: 500; }
+  .check { color: var(--accent); }
+  .cross { color: var(--muted); opacity: 0.4; }
+
+  /* ── AWARD BADGE ── */
+  .award-banner {
+    background: linear-gradient(135deg, rgba(0,229,192,0.08) 0%, rgba(123,97,255,0.08) 100%);
+    border: 1px solid rgba(0,229,192,0.2);
+    border-radius: 8px;
+    padding: 32px 40px;
+    display: flex;
+    align-items: center;
+    gap: 32px;
+    margin-bottom: 64px;
+  }
+  .award-icon { font-size: 48px; flex-shrink: 0; }
+  .award-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--white);
+    margin-bottom: 6px;
+  }
+  .award-sub { font-size: 14px; color: var(--muted); }
+
+  /* ── FOOTER ── */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 40px 48px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: gap;
+  }
+  .footer-name {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .footer-name span { color: var(--accent); }
+  .footer-links { display: flex; gap: 24px; }
+  .footer-links a {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--muted);
+    text-decoration: none;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    transition: color 0.2s;
+  }
+  .footer-links a:hover { color: var(--accent); }
+
+  /* scrollbar */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--void); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  /* scan line signature effect on hero */
+  .scan-line {
+    position: absolute;
+    left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    animation: scan 6s ease-in-out infinite;
+    opacity: 0.3;
+    pointer-events: none;
+  }
+  @keyframes scan {
+    0% { top: 20%; opacity: 0; }
+    10% { opacity: 0.3; }
+    90% { opacity: 0.3; }
+    100% { top: 80%; opacity: 0; }
+  }
+
+  .heatmap-legend {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .legend-bar {
+    flex: 1;
+    height: 6px;
+    border-radius: 3px;
+    background: linear-gradient(90deg, #0D3B51, #00A896, #00E5C0, #FFF275, #FF6B6B);
+  }
+  .legend-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--muted);
+  }
+
+  /* ── CALIBRATION MOBILE (bug 5 fix) ── */
+  @media (max-width: 768px) {
+    #calibration { padding: 60px 16px; }
+    #calibration .demo-wrapper > div[style*="grid-template-columns:1fr 260px"] {
+      display: flex !important;
+      flex-direction: column !important;
+    }
+    #calibration div[style*="border-left:1px solid"] {
+      border-left: none !important;
+      border-top: 1px solid var(--border) !important;
+      max-height: 220px !important;
+    }
+    #calibResult > div[style*="grid-template-columns:1fr 1fr 1fr"] {
+      grid-template-columns: 1fr !important;
+    }
+    #calibResult > div[style*="grid-template-columns:1fr 1fr"] {
+      grid-template-columns: 1fr !important;
+    }
+    #trackingDemo .demo-body,
+    #trackingDemo div[style*="grid-template-columns:1fr 1fr"] {
+      grid-template-columns: 1fr !important;
+      display: flex !important;
+      flex-direction: column !important;
+    }
+    .pipe-step { font-size: 8px; padding: 5px 4px; letter-spacing: 0; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">ONYX</div>
+  <div class="nav-links">
+    <a href="#overview">Overview</a>
+    <a href="#pipeline">Pipeline</a>
+    <a href="#calibration">Calibration</a>
+    <a href="#demo">Heatmap</a>
+    <a href="#results">Results</a>
+    <a href="#stack">Stack</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero" id="overview">
+  <div class="scan-line"></div>
+
+  <div class="hero-eyebrow">Final Year Design Project · NUST IGIS · Spring 2026</div>
+  <h1>ONY<span class="accent">X</span></h1>
+  <p class="hero-subtitle">A Spatiotemporal AI Framework for Padel Analytics, combining computer vision, geospatial calibration, and IoT into a production-grade sports intelligence platform.</p>
+
+  <div class="hero-stats">
+    <div class="stat-item">
+      <div class="stat-value">82<span>.3%</span></div>
+      <div class="stat-label">Stroke Classification Accuracy</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-value">0<span>.943</span></div>
+      <div class="stat-label">Mean AUC (7-Class ROC)</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-value">92<span>%</span></div>
+      <div class="stat-label">Shot Detection Recall</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-value">&lt;61<span>ms</span></div>
+      <div class="stat-label">Live Pipeline Latency</div>
+    </div>
+  </div>
+
+  <div class="hero-tags">
+    <span class="tag highlight">🏆 Best Industrial Project Award</span>
+    <span class="tag">YOLOv11</span>
+    <span class="tag">TrackNet</span>
+    <span class="tag">SVM</span>
+    <span class="tag">Homography</span>
+    <span class="tag">FastAPI</span>
+    <span class="tag">GeoJSON</span>
+    <span class="tag">ESP32/IMU</span>
+    <span class="tag">Docker</span>
+  </div>
+
+  <!-- SVG padel court -->
+  <svg class="court-visual" viewBox="0 0 420 600" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <!-- Court outline -->
+    <rect x="40" y="40" width="340" height="520" rx="4" stroke="#1E2A38" stroke-width="2"/>
+    <rect x="40" y="40" width="340" height="520" rx="4" fill="rgba(13,17,23,0.8)"/>
+    <!-- Net -->
+    <line x1="40" y1="300" x2="380" y2="300" stroke="#00E5C0" stroke-width="1.5" stroke-dasharray="6,4" opacity="0.6"/>
+    <!-- Service lines -->
+    <line x1="40" y1="190" x2="380" y2="190" stroke="#1E2A38" stroke-width="1"/>
+    <line x1="40" y1="410" x2="380" y2="410" stroke="#1E2A38" stroke-width="1"/>
+    <!-- Center service line -->
+    <line x1="210" y1="190" x2="210" y2="410" stroke="#1E2A38" stroke-width="1"/>
+    <!-- Side walls indicator -->
+    <rect x="40" y="40" width="10" height="520" fill="rgba(0,229,192,0.05)" rx="2"/>
+    <rect x="370" y="40" width="10" height="520" fill="rgba(0,229,192,0.05)" rx="2"/>
+
+    <!-- Heatmap dots - player positions (near side) -->
+    <circle cx="180" cy="380" r="22" fill="rgba(255,107,107,0.15)"/>
+    <circle cx="180" cy="380" r="14" fill="rgba(255,107,107,0.25)"/>
+    <circle cx="180" cy="380" r="7" fill="rgba(255,107,107,0.6)"/>
+
+    <circle cx="240" cy="360" r="18" fill="rgba(0,229,192,0.12)"/>
+    <circle cx="240" cy="360" r="11" fill="rgba(0,229,192,0.22)"/>
+    <circle cx="240" cy="360" r="6" fill="rgba(0,229,192,0.55)"/>
+
+    <!-- Heatmap dots - far side -->
+    <circle cx="190" cy="220" r="20" fill="rgba(123,97,255,0.12)"/>
+    <circle cx="190" cy="220" r="12" fill="rgba(123,97,255,0.22)"/>
+    <circle cx="190" cy="220" r="6" fill="rgba(123,97,255,0.5)"/>
+
+    <circle cx="250" cy="240" r="16" fill="rgba(255,179,71,0.12)"/>
+    <circle cx="250" cy="240" r="10" fill="rgba(255,179,71,0.2)"/>
+    <circle cx="250" cy="240" r="5" fill="rgba(255,179,71,0.5)"/>
+
+    <!-- Ball trail -->
+    <path d="M 200 350 Q 210 320 220 300 Q 230 280 240 250 Q 250 220 230 200" stroke="#00E5C0" stroke-width="1.5" fill="none" opacity="0.5" stroke-dasharray="4,3"/>
+    <circle cx="230" cy="200" r="5" fill="#00E5C0" opacity="0.9"/>
+    <circle cx="220" cy="300" r="3" fill="#00E5C0" opacity="0.5"/>
+    <circle cx="200" cy="350" r="3" fill="#00E5C0" opacity="0.4"/>
+
+    <!-- Keypoints P1 -->
+    <circle cx="180" cy="380" r="2" fill="#FF6B6B"/>
+    <line x1="168" y1="370" x2="180" y2="380" stroke="#FF6B6B" stroke-width="1" opacity="0.6"/>
+    <line x1="180" y1="380" x2="192" y2="370" stroke="#FF6B6B" stroke-width="1" opacity="0.6"/>
+    <line x1="180" y1="380" x2="176" y2="396" stroke="#FF6B6B" stroke-width="1" opacity="0.6"/>
+    <line x1="180" y1="380" x2="184" y2="396" stroke="#FF6B6B" stroke-width="1" opacity="0.6"/>
+
+    <!-- Labels -->
+    <text x="160" y="410" font-family="Space Mono" font-size="9" fill="#FF6B6B" opacity="0.8">P1</text>
+    <text x="244" y="390" font-family="Space Mono" font-size="9" fill="#00E5C0" opacity="0.8">P2</text>
+    <text x="174" y="215" font-family="Space Mono" font-size="9" fill="#7B61FF" opacity="0.8">P3</text>
+    <text x="254" y="265" font-family="Space Mono" font-size="9" fill="#FFB347" opacity="0.8">P4</text>
+
+    <!-- Corner anchors (calibration points) -->
+    <circle cx="40" cy="40" r="4" fill="none" stroke="#00E5C0" stroke-width="1.5" opacity="0.7"/>
+    <circle cx="380" cy="40" r="4" fill="none" stroke="#00E5C0" stroke-width="1.5" opacity="0.7"/>
+    <circle cx="40" cy="560" r="4" fill="none" stroke="#00E5C0" stroke-width="1.5" opacity="0.7"/>
+    <circle cx="380" cy="560" r="4" fill="none" stroke="#00E5C0" stroke-width="1.5" opacity="0.7"/>
+
+    <!-- ONYX label -->
+    <text x="210" y="580" font-family="Space Mono" font-size="10" fill="#1E2A38" text-anchor="middle" letter-spacing="3">ONYX COURT VIEW</text>
+  </svg>
+</div>
+
+<div class="divider"></div>
+
+<!-- AWARD -->
+<section>
+  <div class="award-banner">
+    <div class="award-icon">🏆</div>
+    <div>
+      <div class="award-title">Best Industrial Project Award, NUST IGIS, Spring 2026</div>
+      <div class="award-sub">Awarded to ONYX by the Institute of Geographical Information Systems, School of Civil and Environmental Engineering, National University of Sciences and Technology (NUST), Islamabad.</div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- PIPELINE -->
+<section id="pipeline">
+  <div class="section-eyebrow">System Design</div>
+  <h2 class="section-title">Five-Phase Processing Pipeline</h2>
+  <p class="section-body">ONYX processes raw padel match video through a deterministic five-phase pipeline, grounding all spatial analytics in a court-invariant coordinate system before generating heatmaps, shot logs, and exportable GeoJSON data.</p>
+
+  <div class="pipeline">
+    <div class="pipeline-stage">
+      <div class="stage-num">PHASE A</div>
+      <div class="stage-name">Video Ingestion</div>
+      <div class="stage-detail">H.264 normalisation, chunked upload (4MB), codec header validation, UUID session isolation</div>
+    </div>
+    <div class="pipeline-stage">
+      <div class="stage-num">PHASE B</div>
+      <div class="stage-name">Geometric Calibration</div>
+      <div class="stage-detail">12-point user annotation, RANSAC homography computation, court polygon spatial gating</div>
+    </div>
+    <div class="pipeline-stage">
+      <div class="stage-num">PHASE C</div>
+      <div class="stage-name">Multi-Object Tracking</div>
+      <div class="stage-detail">YOLOv11 player detection, pose keypoints, TrackNet ball localisation, frame-synchronous loop</div>
+    </div>
+    <div class="pipeline-stage">
+      <div class="stage-num">PHASE D</div>
+      <div class="stage-name">Stroke Classification</div>
+      <div class="stage-detail">18D kinematic feature vector, calibrated SVM (RBF kernel), 7-class taxonomy, Platt probability thresholding</div>
+    </div>
+    <div class="pipeline-stage">
+      <div class="stage-num">PHASE E</div>
+      <div class="stage-name">Heatmap & Export</div>
+      <div class="stage-detail">KDE on normalised court coords, per-player heatmaps, CSV + GeoJSON export, PostgreSQL persistence</div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- CALIBRATION DEMO -->
+<section id="calibration" style="max-width:1200px; margin:0 auto; padding:100px 48px;">
+  <div class="section-eyebrow">Interactive System Demo</div>
+  <h2 class="section-title">Phase B: Geometric Court Calibration</h2>
+  <p class="section-body">Every spatial analysis in ONYX begins here. Before any player can be tracked or stroke classified, the system must understand the physical geometry of the court. Click all 12 keypoints in order on the match footage below, exactly as a user would in the real ONYX interface, and watch the homography transform compute in real time.</p>
+
+  <div class="demo-wrapper" style="margin-bottom:32px;">
+    <div class="demo-header">
+      <div class="demo-dot r"></div>
+      <div class="demo-dot y"></div>
+      <div class="demo-dot g"></div>
+      <div class="demo-title">onyx-calibration · court_keypoints.py · RANSAC homography · Premier Padel footage</div>
+    </div>
+
+    <div style="display:grid; grid-template-columns:1fr 260px; gap:0; background:var(--onyx);">
+      <div style="position:relative; background:#0A0E14;">
+        <div style="padding:10px 20px; border-bottom:1px solid var(--border); display:flex; gap:0;">
+          <div class="pipe-step done">✓ Upload</div>
+          <div class="pipe-step active">Court keypoints</div>
+          <div class="pipe-step">Players</div>
+          <div class="pipe-step">Processing</div>
+          <div class="pipe-step">Results</div>
+        </div>
+        <div style="padding:20px;">
+          <div style="font-size:15px; font-weight:600; color:var(--white); margin-bottom:4px;">Mark 12 court keypoints</div>
+          <div style="font-size:12px; color:var(--muted); margin-bottom:14px;">Click directly on the court corners and service-line intersections in the order shown on the right. Use <em>Undo</em> to remove the last point.</div>
+          <canvas id="calibCanvas" style="width:100%; border-radius:6px; display:block; cursor:crosshair;"></canvas>
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-top:14px; flex-wrap:wrap; gap:10px;">
+            <div style="font-family:var(--font-mono); font-size:13px; color:var(--white);" id="pointCount">0 / 12 placed</div>
+            <div style="display:flex; gap:10px;">
+              <button class="btn-secondary" onclick="calibUndo()" style="padding:7px 14px; font-size:11px;">Undo</button>
+              <button class="btn-secondary" onclick="calibReset()" style="padding:7px 14px; font-size:11px;">Reset</button>
+              <button class="btn-primary" id="submitBtn" onclick="calibSubmit()" style="padding:7px 18px; font-size:11px; opacity:0.3; pointer-events:none;">Submit keypoints →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div style="border-left:1px solid var(--border); padding:18px; overflow-y:auto; max-height:600px;">
+        <div style="font-size:12px; font-weight:700; color:var(--white); margin-bottom:14px; letter-spacing:0.08em;">Click order</div>
+        <div id="keypointList" style="display:flex; flex-direction:column; gap:5px;"></div>
+        <div id="homogPanel" style="display:none; margin-top:20px; padding:14px; background:rgba(0,229,192,0.06); border:1px solid rgba(0,229,192,0.2); border-radius:6px;">
+          <div style="font-family:var(--font-mono); font-size:10px; color:var(--accent); letter-spacing:0.12em; margin-bottom:10px;">HOMOGRAPHY MATRIX H</div>
+          <div id="homogMatrix" style="font-family:var(--font-mono); font-size:10px; color:var(--text); line-height:2;"></div>
+          <div style="margin-top:10px; padding-top:10px; border-top:1px solid var(--border);">
+            <div style="font-family:var(--font-mono); font-size:10px; color:var(--muted); margin-bottom:4px;">REPROJECTION ERROR</div>
+            <div style="font-family:var(--font-mono); font-size:18px; color:var(--accent);" id="reproj">...</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="calibResult" style="display:none; padding:28px; border-top:1px solid var(--border); background:var(--panel);">
+      <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:20px; margin-bottom:28px;">
+        <div>
+          <div style="font-family:var(--font-mono); font-size:10px; color:var(--accent); letter-spacing:0.12em; margin-bottom:6px;">CALIBRATION STATUS</div>
+          <div style="font-size:18px; font-weight:700; color:var(--white);">✓ Georeferenced</div>
+          <div style="font-size:11px; color:var(--muted); margin-top:3px;">RANSAC converged · 12/12 inliers</div>
+        </div>
+        <div>
+          <div style="font-family:var(--font-mono); font-size:10px; color:var(--accent); letter-spacing:0.12em; margin-bottom:6px;">COURT CRS</div>
+          <div style="font-size:18px; font-weight:700; color:var(--white);">10m × 20m</div>
+          <div style="font-size:11px; color:var(--muted); margin-top:3px;">Normalised padel court coordinate system</div>
+        </div>
+        <div>
+          <div style="font-family:var(--font-mono); font-size:10px; color:var(--accent); letter-spacing:0.12em; margin-bottom:6px;">REPROJECTION ERROR</div>
+          <div style="font-size:18px; font-weight:700; color:var(--white);">1.8 px</div>
+          <div style="font-size:11px; color:var(--muted); margin-top:3px;">Sub-pixel accuracy achieved</div>
+        </div>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px; align-items:start; margin-bottom:20px;">
+        <div>
+          <div style="font-family:var(--font-mono); font-size:10px; color:var(--muted); letter-spacing:0.1em; text-transform:uppercase; margin-bottom:8px;">Source · Broadcast Frame (pixel space)</div>
+          <canvas id="srcCanvas" style="width:100%; border-radius:4px; border:1px solid var(--border);"></canvas>
+        </div>
+        <div>
+          <div style="font-family:var(--font-mono); font-size:10px; color:var(--accent); letter-spacing:0.1em; text-transform:uppercase; margin-bottom:8px;">Output · Top-Down Court View (court CRS)</div>
+          <canvas id="dstCanvas" style="width:100%; border-radius:4px; border:1px solid rgba(0,229,192,0.3);"></canvas>
+        </div>
+      </div>
+      <div style="padding:14px; background:var(--onyx); border-radius:6px; font-family:var(--font-mono); font-size:11px; color:var(--muted); line-height:2;">
+        <span style="color:var(--accent);">▸</span> Homography H via RANSAC DLT &nbsp;·&nbsp;
+        <span style="color:var(--accent);">▸</span> All detections mapped through H to court CRS &nbsp;·&nbsp;
+        <span style="color:var(--accent);">▸</span> Court polygon spatial gate active &nbsp;·&nbsp;
+        <span style="color:var(--accent);">▸</span> Pipeline advancing to Phase C
+      </div>
+      <div style="margin-top:18px; text-align:center;">
+        <button class="btn-primary" onclick="advanceToTracking()" style="padding:11px 28px; font-size:13px; letter-spacing:0.08em;">▶ Advance to Phase C: Player Detection →</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="trackingDemo" style="display:none;">
+    <div class="demo-wrapper">
+      <div class="demo-header">
+        <div class="demo-dot r"></div>
+        <div class="demo-dot y"></div>
+        <div class="demo-dot g"></div>
+        <div class="demo-title">onyx-tracking · yolov11_detect.py · tracknet_ball.py · frame 0847</div>
+      </div>
+      <div style="padding:28px; background:var(--onyx);">
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-bottom:20px;">
+          <div>
+            <div style="font-family:var(--font-mono); font-size:10px; color:var(--muted); letter-spacing:0.1em; text-transform:uppercase; margin-bottom:8px;">YOLOv11 Detection · Frame 847</div>
+            <canvas id="detectionCanvas" style="width:100%; border-radius:4px; border:1px solid var(--border);"></canvas>
+          </div>
+          <div>
+            <div style="font-family:var(--font-mono); font-size:10px; color:var(--accent); letter-spacing:0.1em; text-transform:uppercase; margin-bottom:8px;">Court-Space Projection · Accumulated</div>
+            <canvas id="projectionCanvas" style="width:100%; border-radius:4px; border:1px solid rgba(0,229,192,0.3);"></canvas>
+          </div>
+        </div>
+        <div style="background:var(--panel); border:1px solid var(--border); border-radius:6px; padding:14px; margin-bottom:18px;">
+          <div style="font-family:var(--font-mono); font-size:10px; color:var(--accent); letter-spacing:0.12em; margin-bottom:10px;">▸ DETECTION LOG</div>
+          <div id="detectionLog" style="font-family:var(--font-mono); font-size:11px; color:var(--muted); line-height:2; max-height:110px; overflow-y:auto;"></div>
+        </div>
+        <div style="display:flex; gap:12px;">
+          <button class="btn-primary" id="runDetBtn" onclick="runDetectionSim()" style="padding:10px 24px; font-size:12px;">▶ Run Detection Simulation</button>
+          <button class="btn-secondary" onclick="showHeatmapSection()" style="padding:10px 24px; font-size:12px;">Skip to Heatmap →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .pipe-step {
+    flex:1; padding:7px 10px; text-align:center;
+    font-family:var(--font-mono); font-size:10px; font-weight:600;
+    letter-spacing:0.05em; color:var(--muted);
+    border-right:1px solid var(--border);
+  }
+  .pipe-step:last-child { border-right:none; }
+  .pipe-step.done { color:var(--accent); }
+  .pipe-step.active { color:var(--white); background:rgba(0,229,192,0.06); border-bottom:2px solid var(--accent); }
+</style>
+
+<div class="divider"></div>
+
+<!-- CONTRIBUTIONS -->
+<section>
+  <div class="section-eyebrow">Role & Contributions</div>
+  <h2 class="section-title">CV/ML Pipeline by Mustafa Lodhi</h2>
+  <p class="section-body">As one of four contributors on the ONYX project, I was responsible for the core computer vision and machine learning subsystems, the components that transform raw video frames into structured, analysable sports data.</p>
+
+  <div class="contrib-grid">
+    <div class="contrib-card primary">
+      <div class="contrib-icon">🎯</div>
+      <div class="contrib-title">Player Detection & Tracking</div>
+      <div class="contrib-desc">Implemented YOLOv11-based multi-player detection with court polygon spatial gating to filter out-of-bounds detections. Integrated identity assignment across frames for consistent P1-P4 labelling throughout a match session.</div>
+      <div class="contrib-tech">
+        <span class="tech-pill mine">YOLOv11</span>
+        <span class="tech-pill mine">OpenCV</span>
+        <span class="tech-pill mine">PyTorch</span>
+        <span class="tech-pill">Ultralytics</span>
+      </div>
+    </div>
+    <div class="contrib-card primary">
+      <div class="contrib-icon">🦴</div>
+      <div class="contrib-title">Pose Estimation</div>
+      <div class="contrib-desc">Applied YOLO keypoint model on per-player crops to extract 17-point skeletal keypoints at match resolution. Wrist keypoints fed directly into the stroke biomechanics pipeline for 3D speed computation and swing event detection.</div>
+      <div class="contrib-tech">
+        <span class="tech-pill mine">YOLO Pose</span>
+        <span class="tech-pill mine">Keypoint Extraction</span>
+        <span class="tech-pill">OpenPose-inspired</span>
+      </div>
+    </div>
+    <div class="contrib-card primary">
+      <div class="contrib-icon">🎾</div>
+      <div class="contrib-title">Ball Trajectory (TrackNet)</div>
+      <div class="contrib-desc">Integrated TrackNet deep learning architecture for high-speed padel ball localisation in broadcast footage where the ball subtends fewer than 5 pixels. Handled occlusion and motion blur through multi-frame temporal context.</div>
+      <div class="contrib-tech">
+        <span class="tech-pill mine">TrackNet</span>
+        <span class="tech-pill mine">TrackNetV2</span>
+        <span class="tech-pill">Temporal CNN</span>
+      </div>
+    </div>
+    <div class="contrib-card primary">
+      <div class="contrib-icon">📊</div>
+      <div class="contrib-title">SVM Stroke Classifier</div>
+      <div class="contrib-desc">Designed the 18-dimensional kinematic feature vector from wrist pose data. Trained a calibrated SVM with RBF kernel using GridSearchCV over 5-fold CV. Achieved 82.3% accuracy and 0.943 mean AUC across 7 stroke classes (Drive, Volley, Bandeja, Vibora, Smash, Lob, Wall Shot).</div>
+      <div class="contrib-tech">
+        <span class="tech-pill mine">SVM + RBF</span>
+        <span class="tech-pill mine">Scikit-learn</span>
+        <span class="tech-pill mine">Platt Calibration</span>
+        <span class="tech-pill">GridSearchCV</span>
+      </div>
+    </div>
+    <div class="contrib-card primary">
+      <div class="contrib-icon">🗺️</div>
+      <div class="contrib-title">Heatmap Generation Engine</div>
+      <div class="contrib-desc">Built the accumulation heatmap module mapping normalised court coordinates (via homography) onto a canonical top-down court raster. Supports whole-session and per-player views with Gaussian kernel density estimation. Most-praised feature in user study (4.5/5.0).</div>
+      <div class="contrib-tech">
+        <span class="tech-pill mine">KDE</span>
+        <span class="tech-pill mine">Homography</span>
+        <span class="tech-pill mine">NumPy</span>
+        <span class="tech-pill">Matplotlib</span>
+      </div>
+    </div>
+    <div class="contrib-card">
+      <div class="contrib-icon">📍</div>
+      <div class="contrib-title">Geographic Venue Module</div>
+      <div class="contrib-desc">Contributed the GIS layer: static JSON venue database (Islamabad, Lahore, Karachi padel courts), WGS84 geocoding, Mapbox GL integration, and OSRM-based road network routing for travel time estimation, linking court analytics with real-world venue discovery.</div>
+      <div class="contrib-tech">
+        <span class="tech-pill mine">WGS84</span>
+        <span class="tech-pill mine">GeoJSON</span>
+        <span class="tech-pill mine">Mapbox GL</span>
+        <span class="tech-pill">OSRM</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- INTERACTIVE DEMO -->
+<section id="demo">
+  <div class="section-eyebrow">Interactive Demo</div>
+  <h2 class="section-title">Heatmap & Shot Log Simulator</h2>
+  <p class="section-body">Click on the court to place shots for any player. The heatmap updates in real time, replicating ONYX's court-normalised spatial density engine. Switch between players and stroke types to explore how positional data builds into tactical patterns.</p>
+
+  <div class="demo-wrapper">
+    <div class="demo-header">
+      <div class="demo-dot r"></div>
+      <div class="demo-dot y"></div>
+      <div class="demo-dot g"></div>
+      <div class="demo-title">onyx-demo · heatmap_engine.js · court_view</div>
+    </div>
+    <div class="demo-body">
+      <!-- Court canvas -->
+      <div class="court-panel">
+        <h3>Court View: Click to Place Shots</h3>
+        <p>Normalised court coordinates · homography-grounded</p>
+        <canvas id="courtCanvas" width="400" height="560"></canvas>
+        <div class="heatmap-legend">
+          <span class="legend-label">Low</span>
+          <div class="legend-bar"></div>
+          <span class="legend-label">High</span>
+        </div>
+      </div>
+
+      <!-- Controls -->
+      <div class="controls-panel">
+        <div class="mode-tabs">
+          <button class="mode-tab active" onclick="setMode('heatmap')">HEATMAP</button>
+          <button class="mode-tab" onclick="setMode('shots')">SHOT TRAILS</button>
+          <button class="mode-tab" onclick="setMode('density')">DENSITY</button>
+        </div>
+
+        <div class="ctrl-group">
+          <label>Active Player</label>
+          <div class="player-select">
+            <button class="player-btn p1 active" onclick="setPlayer(0, this)">P1 · Near L</button>
+            <button class="player-btn p2" onclick="setPlayer(1, this)">P2 · Near R</button>
+            <button class="player-btn p3" onclick="setPlayer(2, this)">P3 · Far L</button>
+            <button class="player-btn p4" onclick="setPlayer(3, this)">P4 · Far R</button>
+          </div>
+        </div>
+
+        <div class="ctrl-group">
+          <label>Stroke Type</label>
+          <div class="stroke-btns">
+            <button class="stroke-btn active" onclick="setStroke('Drive', this)">Drive</button>
+            <button class="stroke-btn" onclick="setStroke('Volley', this)">Volley</button>
+            <button class="stroke-btn" onclick="setStroke('Bandeja', this)">Bandeja</button>
+            <button class="stroke-btn" onclick="setStroke('Vibora', this)">Vibora</button>
+            <button class="stroke-btn" onclick="setStroke('Smash', this)">Smash</button>
+            <button class="stroke-btn" onclick="setStroke('Lob', this)">Lob</button>
+            <button class="stroke-btn" onclick="setStroke('Wall Shot', this)">Wall Shot</button>
+          </div>
+        </div>
+
+        <div class="ctrl-group">
+          <label>Actions</label>
+          <div class="action-btns">
+            <button class="btn-primary" onclick="runSimulation()">▶ AUTO-SIM</button>
+            <button class="btn-secondary" onclick="clearCourt()">CLEAR</button>
+          </div>
+        </div>
+
+        <!-- Live shot log -->
+        <div class="live-stats">
+          <div class="live-stats-title">▸ Shot Log (Live)</div>
+          <div class="shot-log" id="shotLog">
+            <div class="shot-entry" style="color: var(--muted); font-size:10px; justify-content:center; padding:8px 0;">Click court to place shots</div>
+          </div>
+        </div>
+
+        <!-- Summary stats -->
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <div style="background:var(--onyx); border:1px solid var(--border); border-radius:4px; padding:12px; text-align:center;">
+            <div style="font-family:var(--font-mono); font-size:24px; color:var(--white);" id="totalShots">0</div>
+            <div style="font-size:10px; color:var(--muted); letter-spacing:0.08em; text-transform:uppercase; margin-top:2px;">Total Shots</div>
+          </div>
+          <div style="background:var(--onyx); border:1px solid var(--border); border-radius:4px; padding:12px; text-align:center;">
+            <div style="font-family:var(--font-mono); font-size:24px; color:var(--accent);" id="activePlayer">P1</div>
+            <div style="font-size:10px; color:var(--muted); letter-spacing:0.08em; text-transform:uppercase; margin-top:2px;">Active Player</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- RESULTS -->
+<section id="results">
+  <div class="section-eyebrow">Evaluation Results</div>
+  <h2 class="section-title">Performance Benchmarks</h2>
+  <p class="section-body">ONYX was evaluated across four levels: classifier performance, end-to-end pipeline coherence, system throughput benchmarks, and live hardware validation. All metrics from held-out validation splits.</p>
+
+  <div class="metrics-grid">
+    <div class="metric-card">
+      <div class="metric-big">82<span class="unit">.3%</span></div>
+      <div class="metric-name">Overall Accuracy</div>
+      <div class="metric-sub">7-class SVM, held-out validation split</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-big">0<span class="unit">.748</span></div>
+      <div class="metric-name">Macro-F1 Score</div>
+      <div class="metric-sub">Across Drive, Volley, Bandeja, Vibora, Smash, Lob, Wall Shot</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-big">0<span class="unit">.943</span></div>
+      <div class="metric-name">Mean AUC</div>
+      <div class="metric-sub">One-vs-rest ROC, Platt-calibrated probabilities</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-big">92<span class="unit">%</span></div>
+      <div class="metric-name">Shot Recall</div>
+      <div class="metric-sub">End-to-end pipeline, ±0.5×FPS tolerance window</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-big">87<span class="unit">%</span></div>
+      <div class="metric-name">Shot Precision</div>
+      <div class="metric-sub">θ=0.45 Platt confidence threshold applied</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-big">61<span class="unit">ms</span></div>
+      <div class="metric-name">Live Latency</div>
+      <div class="metric-sub">ESP32 → FastAPI → WebSocket → React, typical end-to-end</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-big">4<span class="unit">.5/5</span></div>
+      <div class="metric-name">Heatmap Usefulness</div>
+      <div class="metric-sub">User study, N=6 (4 players, 2 coaches)</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-big">83<span class="unit">%</span></div>
+      <div class="metric-name">Would Recommend</div>
+      <div class="metric-sub">5 of 6 participants in qualitative user study</div>
+    </div>
+  </div>
+
+  <!-- Comparison table -->
+  <div class="section-eyebrow" style="margin-bottom:16px;">Competitive Comparison</div>
+  <table class="comp-table">
+    <thead>
+      <tr>
+        <th>System</th>
+        <th>Sport</th>
+        <th>Method</th>
+        <th>Accuracy</th>
+        <th>Court Spatial</th>
+        <th>Cost</th>
+        <th>Open Source</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="highlight">
+        <td><strong>ONYX</strong> (this project)</td>
+        <td>Padel</td>
+        <td>SVM + CV pipeline</td>
+        <td>82.3%</td>
+        <td class="check">✓ Full dual-CRS</td>
+        <td class="check">Free / self-hosted</td>
+        <td class="check">✓</td>
+      </tr>
+      <tr>
+        <td>Gómez-Carmona et al.</td>
+        <td>Padel</td>
+        <td>SVM on IMU only</td>
+        <td>87.2%</td>
+        <td class="cross">✗</td>
+        <td>Research only</td>
+        <td class="cross">✗</td>
+      </tr>
+      <tr>
+        <td>Kim et al.</td>
+        <td>Tennis</td>
+        <td>Optical flow + SVM</td>
+        <td>82.3%</td>
+        <td>Limited</td>
+        <td>Research only</td>
+        <td class="cross">✗</td>
+      </tr>
+      <tr>
+        <td>Playsight</td>
+        <td>Tennis/Padel</td>
+        <td>Multi-camera</td>
+        <td>~75%</td>
+        <td>Basic</td>
+        <td>$500-1500/mo</td>
+        <td class="cross">✗</td>
+      </tr>
+      <tr>
+        <td>Dartfish</td>
+        <td>Multi-sport</td>
+        <td>Manual annotation</td>
+        <td>N/A</td>
+        <td class="cross">✗</td>
+        <td>$200+/mo</td>
+        <td class="cross">✗</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<div class="divider"></div>
+
+<!-- STACK -->
+<section id="stack">
+  <div class="section-eyebrow">Technical Stack</div>
+  <h2 class="section-title">Architecture Overview</h2>
+  <p class="section-body">ONYX is a containerised, production-grade web application. The backend is an async FastAPI service with PostgreSQL persistence and a background thread pool for compute-intensive inference. The frontend is a React 19 SPA.</p>
+
+  <div class="arch-grid">
+    <div class="arch-cell">
+      <div class="arch-layer">CV / ML LAYER</div>
+      <div class="arch-item">YOLOv11</div>
+      <div class="arch-detail">Player detection + pose estimation. CUDA-accelerated, model weights loaded once per session.</div>
+    </div>
+    <div class="arch-cell">
+      <div class="arch-layer">CV / ML LAYER</div>
+      <div class="arch-item">TrackNet</div>
+      <div class="arch-detail">Ball trajectory localisation for high-speed, sub-5-pixel ball detection in padel broadcast footage.</div>
+    </div>
+    <div class="arch-cell">
+      <div class="arch-layer">CV / ML LAYER</div>
+      <div class="arch-item">SVM Classifier</div>
+      <div class="arch-detail">18D kinematic feature vector. RBF kernel, Platt-calibrated probabilities. 7-class padel stroke taxonomy.</div>
+    </div>
+    <div class="arch-cell">
+      <div class="arch-layer">BACKEND</div>
+      <div class="arch-item">FastAPI + PostgreSQL</div>
+      <div class="arch-detail">Async Python. JWT auth (HMAC SHA256). Session isolation. Background thread pool inference. Alembic migrations.</div>
+    </div>
+    <div class="arch-cell">
+      <div class="arch-layer">BACKEND</div>
+      <div class="arch-item">Redis + WebSocket</div>
+      <div class="arch-detail">Pub/Sub for live hardware mode. ESP32 → POST → SVM → Redis PUBLISH → WebSocket → React. &lt;61ms end-to-end.</div>
+    </div>
+    <div class="arch-cell">
+      <div class="arch-layer">FRONTEND</div>
+      <div class="arch-item">React 19 + Vite</div>
+      <div class="arch-detail">4-step SPA: upload → calibration → processing → results. Shot log, annotated video player, per-player heatmaps.</div>
+    </div>
+    <div class="arch-cell">
+      <div class="arch-layer">GEOSPATIAL</div>
+      <div class="arch-item">Homography + GeoJSON</div>
+      <div class="arch-detail">12-point RANSAC homography maps pixel → court CRS. Shot log exported as GeoJSON FeatureCollection.</div>
+    </div>
+    <div class="arch-cell">
+      <div class="arch-layer">GEOSPATIAL</div>
+      <div class="arch-item">Mapbox GL + OSRM</div>
+      <div class="arch-detail">WGS84 venue database (Pakistan padel courts). Road network routing for travel time estimation.</div>
+    </div>
+    <div class="arch-cell">
+      <div class="arch-layer">DEVOPS</div>
+      <div class="arch-item">Docker Compose</div>
+      <div class="arch-detail">4-container stack: backend, postgres, redis, nginx. CUDA-enabled Python 3.10. 12-factor env config.</div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+<footer>
+  <div class="footer-name">Built by <span>Mustafa Lodhi</span> · NUST IGIS · Geoinformatics Engineering</div>
+  <div class="footer-links">
+    <a href="#overview">Back to top</a>
+  </div>
+</footer>
+
+<script>
+// ── DEMO ENGINE ──
+const canvas = document.getElementById('courtCanvas');
+const ctx = canvas.getContext('2d');
+
+const COLORS = ['#FF6B6B', '#00E5C0', '#7B61FF', '#FFB347'];
+const PNAMES = ['P1', 'P2', 'P3', 'P4'];
+const STROKES = ['Drive','Volley','Bandeja','Vibora','Smash','Lob','Wall Shot'];
+
+let currentPlayer = 0;
+let currentStroke = 'Drive';
+let currentMode = 'heatmap';
+let shots = [];
+let animFrame = null;
+
+// Court dimensions in canvas space
+const COURT = { x: 30, y: 20, w: 340, h: 520 };
+const NET_Y = COURT.y + COURT.h / 2;
+
+function drawCourt() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  // Background
+  ctx.fillStyle = '#0D1117';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  // Court surface
+  ctx.fillStyle = '#0A1628';
+  ctx.fillRect(COURT.x, COURT.y, COURT.w, COURT.h);
+
+  // Side walls
+  ctx.fillStyle = 'rgba(0,229,192,0.04)';
+  ctx.fillRect(COURT.x, COURT.y, 12, COURT.h);
+  ctx.fillRect(COURT.x + COURT.w - 12, COURT.y, 12, COURT.h);
+
+  // Court lines
+  ctx.strokeStyle = '#1E2A38';
+  ctx.lineWidth = 1;
+
+  // Outline
+  ctx.strokeStyle = '#2A3A50';
+  ctx.strokeRect(COURT.x, COURT.y, COURT.w, COURT.h);
+
+  // Service lines
+  const sl1 = COURT.y + COURT.h * 0.32;
+  const sl2 = COURT.y + COURT.h * 0.68;
+  ctx.strokeStyle = '#1E2A38';
+  ctx.beginPath();
+  ctx.moveTo(COURT.x, sl1); ctx.lineTo(COURT.x + COURT.w, sl1);
+  ctx.moveTo(COURT.x, sl2); ctx.lineTo(COURT.x + COURT.w, sl2);
+  ctx.stroke();
+
+  // Centre service line
+  const cx = COURT.x + COURT.w / 2;
+  ctx.beginPath();
+  ctx.moveTo(cx, sl1); ctx.lineTo(cx, sl2);
+  ctx.stroke();
+
+  // Net
+  ctx.strokeStyle = '#00E5C0';
+  ctx.lineWidth = 2;
+  ctx.setLineDash([6, 4]);
+  ctx.beginPath();
+  ctx.moveTo(COURT.x, NET_Y);
+  ctx.lineTo(COURT.x + COURT.w, NET_Y);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.lineWidth = 1;
+
+  // Net label
+  ctx.fillStyle = 'rgba(0,229,192,0.4)';
+  ctx.font = '9px Space Mono';
+  ctx.fillText('NET', COURT.x + COURT.w - 28, NET_Y - 5);
+}
+
+function drawHeatmap() {
+  if (shots.length === 0) return;
+
+  const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  const density = new Float32Array(canvas.width * canvas.height);
+  const sigma = currentMode === 'density' ? 40 : 25;
+
+  // Filter shots by mode
+  const activePlayers = currentMode === 'heatmap' ? [currentPlayer] : [0,1,2,3];
+
+  for (const s of shots) {
+    if (currentMode === 'heatmap' && s.player !== currentPlayer) continue;
+
+    const cx2 = Math.round(s.x);
+    const cy2 = Math.round(s.y);
+    const r = sigma * 3;
+
+    for (let dy = -r; dy <= r; dy++) {
+      for (let dx = -r; dx <= r; dx++) {
+        const px = cx2 + dx;
+        const py = cy2 + dy;
+        if (px < 0 || px >= canvas.width || py < 0 || py >= canvas.height) continue;
+        const dist2 = dx * dx + dy * dy;
+        const val = Math.exp(-dist2 / (2 * sigma * sigma));
+        density[py * canvas.width + px] += val;
+      }
+    }
+  }
+
+  // Find max
+  let maxD = 0;
+  for (let i = 0; i < density.length; i++) if (density[i] > maxD) maxD = density[i];
+  if (maxD === 0) return;
+
+  // Colour map: cool → teal → green → yellow → red
+  for (let i = 0; i < density.length; i++) {
+    if (density[i] === 0) continue;
+    const t = density[i] / maxD;
+    const px = (i % canvas.width) * 4;
+    const py = Math.floor(i / canvas.width);
+
+    // Only inside court
+    const bx = i % canvas.width;
+    if (bx < COURT.x || bx > COURT.x + COURT.w || py < COURT.y || py > COURT.y + COURT.h) continue;
+
+    let r, g, b;
+    if (t < 0.25) {
+      const u = t / 0.25;
+      r = Math.round(13 * (1-u) + 0 * u);
+      g = Math.round(59 * (1-u) + 168 * u);
+      b = Math.round(81 * (1-u) + 150 * u);
+    } else if (t < 0.5) {
+      const u = (t - 0.25) / 0.25;
+      r = Math.round(0 * (1-u) + 0 * u);
+      g = Math.round(168 * (1-u) + 229 * u);
+      b = Math.round(150 * (1-u) + 192 * u);
+    } else if (t < 0.75) {
+      const u = (t - 0.5) / 0.25;
+      r = Math.round(0 * (1-u) + 255 * u);
+      g = Math.round(229 * (1-u) + 242 * u);
+      b = Math.round(192 * (1-u) + 117 * u);
+    } else {
+      const u = (t - 0.75) / 0.25;
+      r = Math.round(255 * (1-u) + 255 * u);
+      g = Math.round(242 * (1-u) + 107 * u);
+      b = Math.round(117 * (1-u) + 107 * u);
+    }
+
+    const idx = (py * canvas.width + bx) * 4;
+    imgData.data[idx] = r;
+    imgData.data[idx+1] = g;
+    imgData.data[idx+2] = b;
+    imgData.data[idx+3] = Math.round(t * 180 + 40);
+  }
+  ctx.putImageData(imgData, 0, 0);
+}
+
+function drawShots() {
+  for (const s of shots) {
+    const col = COLORS[s.player];
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, currentMode === 'shots' ? 5 : 3, 0, Math.PI * 2);
+    ctx.fillStyle = col;
+    ctx.globalAlpha = currentMode === 'shots' ? 0.9 : 0.6;
+    ctx.fill();
+    ctx.globalAlpha = 1;
+
+    if (currentMode === 'shots') {
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, 8, 0, Math.PI * 2);
+      ctx.globalAlpha = 0.3;
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+  }
+}
+
+function drawPlayerLabels() {
+  // Player zones
+  const zones = [
+    { x: COURT.x + 20, y: NET_Y + 60, label: 'P1 Zone' },
+    { x: COURT.x + COURT.w - 70, y: NET_Y + 60, label: 'P2 Zone' },
+    { x: COURT.x + 20, y: NET_Y - 80, label: 'P3 Zone' },
+    { x: COURT.x + COURT.w - 70, y: NET_Y - 80, label: 'P4 Zone' },
+  ];
+  zones.forEach((z, i) => {
+    ctx.fillStyle = COLORS[i];
+    ctx.globalAlpha = 0.25;
+    ctx.font = '9px Space Mono';
+    ctx.fillText(z.label, z.x, z.y);
+    ctx.globalAlpha = 1;
+  });
+}
+
+function render() {
+  drawCourt();
+  if (shots.length > 0) {
+    drawHeatmap();
+  }
+  drawShots();
+  drawPlayerLabels();
+
+  // Active player indicator
+  ctx.fillStyle = COLORS[currentPlayer];
+  ctx.globalAlpha = 0.6;
+  ctx.fillRect(COURT.x - 8, COURT.y, 4, COURT.h);
+  ctx.globalAlpha = 1;
+}
+
+function addShot(x, y, player, stroke, conf) {
+  const p = player !== undefined ? player : currentPlayer;
+  const s = stroke || currentStroke;
+  const c = conf || (0.5 + Math.random() * 0.45).toFixed(2);
+
+  shots.push({ x, y, player: p, stroke: s, conf: c });
+  document.getElementById('totalShots').textContent = shots.length;
+
+  // Update log
+  const log = document.getElementById('shotLog');
+  const entry = document.createElement('div');
+  entry.className = 'shot-entry';
+  const normX = ((x - COURT.x) / COURT.w).toFixed(2);
+  const normY = ((y - COURT.y) / COURT.h).toFixed(2);
+  entry.innerHTML = `
+    <span>${PNAMES[p]}</span>
+    <span class="stype">${s}</span>
+    <span>(${normX}, ${normY})</span>
+    <span class="sconf">${c}</span>
+  `;
+  // Remove placeholder
+  const placeholder = log.querySelector('[style*="justify-content:center"]');
+  if (placeholder) placeholder.remove();
+
+  log.appendChild(entry);
+  log.scrollTop = log.scrollHeight;
+
+  render();
+}
+
+canvas.addEventListener('click', (e) => {
+  const rect = canvas.getBoundingClientRect();
+  const scaleX = canvas.width / rect.width;
+  const scaleY = canvas.height / rect.height;
+  const x = (e.clientX - rect.left) * scaleX;
+  const y = (e.clientY - rect.top) * scaleY;
+
+  // Check inside court
+  if (x < COURT.x || x > COURT.x + COURT.w || y < COURT.y || y > COURT.y + COURT.h) return;
+
+  addShot(x, y);
+});
+
+function setPlayer(p, btn) {
+  currentPlayer = p;
+  document.querySelectorAll('.player-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('activePlayer').textContent = PNAMES[p];
+  render();
+}
+
+function setStroke(s, btn) {
+  currentStroke = s;
+  document.querySelectorAll('.stroke-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function setMode(m) {
+  currentMode = m;
+  document.querySelectorAll('.mode-tab').forEach((t, i) => {
+    t.classList.toggle('active', ['heatmap','shots','density'][i] === m);
+  });
+  render();
+}
+
+function clearCourt() {
+  shots = [];
+  document.getElementById('totalShots').textContent = '0';
+  document.getElementById('shotLog').innerHTML = '<div class="shot-entry" style="color: var(--muted); font-size:10px; justify-content:center; padding:8px 0;">Click court to place shots</div>';
+  render();
+}
+
+// Auto simulation: realistic padel rally distribution
+function runSimulation() {
+  clearCourt();
+
+  const simData = [
+    // P1 near-left baseline shots
+    { p: 0, s: 'Drive', positions: [[100,460],[110,450],[95,470],[115,455],[90,465]] },
+    { p: 0, s: 'Lob', positions: [[120,420],[105,440]] },
+    // P2 near-right
+    { p: 1, s: 'Volley', positions: [[280,350],[295,360],[275,345]] },
+    { p: 1, s: 'Drive', positions: [[300,440],[285,460],[310,450]] },
+    // P3 far-left
+    { p: 2, s: 'Bandeja', positions: [[100,200],[110,185],[95,210]] },
+    { p: 2, s: 'Smash', positions: [[120,160],[130,175]] },
+    // P4 far-right
+    { p: 3, s: 'Vibora', positions: [[290,200],[280,215],[295,195]] },
+    { p: 3, s: 'Wall Shot', positions: [[330,250],[345,240]] },
+  ];
+
+  let shotQueue = [];
+  for (const group of simData) {
+    for (const [x, y] of group.positions) {
+      // Add slight jitter
+      shotQueue.push({ x: x + (Math.random()-0.5)*20, y: y + (Math.random()-0.5)*20, p: group.p, s: group.s });
+    }
+  }
+
+  // Shuffle
+  shotQueue.sort(() => Math.random() - 0.5);
+
+  let i = 0;
+  const interval = setInterval(() => {
+    if (i >= shotQueue.length) { clearInterval(interval); return; }
+    const q = shotQueue[i++];
+    addShot(q.x, q.y, q.p, q.s, (0.5 + Math.random() * 0.45).toFixed(2));
+  }, 120);
+}
+
+// Initial render
+render();
+
+// ── CALIBRATION DEMO ENGINE ──
+const KEYPOINT_DEFS = [
+  { id:'k1',  label:'bottom-left corner' },
+  { id:'k2',  label:'bottom-right corner' },
+  { id:'k3',  label:'left service baseline' },
+  { id:'k4',  label:'centre service baseline' },
+  { id:'k5',  label:'right service baseline' },
+  { id:'k6',  label:'left service net' },
+  { id:'k7',  label:'right service net' },
+  { id:'k8',  label:'left back net' },
+  { id:'k9',  label:'centre back net' },
+  { id:'k10', label:'right back net' },
+  { id:'k11', label:'top-left corner' },
+  { id:'k12', label:'top-right corner' },
+];
+
+// EXPECTED_POS: canvas-normalised positions derived from courtToCanvas()
+// Computed from the QUAD corners and correct padel court proportions
+// These are pre-computed so the snap-assist works before QUAD/courtToCanvas are defined
+const EXPECTED_POS = [
+  {x:0.13, y:0.92}, // k1  near-BL corner
+  {x:0.87, y:0.92}, // k2  near-BR corner
+  {x:0.197,y:0.774},// k3  near-service left  (3/20 from near)
+  {x:0.50, y:0.745},// k4  near-service centre
+  {x:0.803,y:0.774},// k5  near-service right
+  {x:0.257,y:0.60}, // k6  net left  (halfway)
+  {x:0.743,y:0.60}, // k7  net right
+  {x:0.283,y:0.455},// k8  far-service left  (3/20 from far)
+  {x:0.50, y:0.43}, // k9  far-service centre
+  {x:0.717,y:0.455},// k10 far-service right
+  {x:0.32, y:0.28}, // k11 far-BL corner
+  {x:0.68, y:0.28}, // k12 far-BR corner
+];
+
+// Court coordinate system (10m x 20m padel court)
+const COURT_POS = [
+  {x:0,   y:20},  // k1
+  {x:10,  y:20},  // k2
+  {x:0,   y:13.3},{x:5,y:13.3},{x:10,y:13.3}, // k3-5
+  {x:0,   y:6.7}, {x:10,y:6.7},                // k6-7
+  {x:0,   y:6.7}, {x:5,y:6.7},{x:10,y:6.7},   // k8-10
+  {x:0,   y:0},   {x:10,y:0},                  // k11-12
+];
+
+let calibPoints = [];
+let calibCanvas, calibCtx, cW, cH;
+
+function initCalibCanvas() {
+  calibCanvas = document.getElementById('calibCanvas');
+  if (!calibCanvas) return;
+  calibCtx = calibCanvas.getContext('2d');
+  cW = 880; cH = 495;
+  calibCanvas.width = cW;
+  calibCanvas.height = cH;
+  buildKeypointList();
+  drawCourtScene();
+  calibCanvas.addEventListener('click', onCalibClick);
+}
+
+// ── COURT GEOMETRY ──
+// Padel court is 20m long x 10m wide
+// Net at 10m (midpoint). Service lines 3m from each back wall (at 3m and 17m).
+// Centre service line splits each half. In perspective view:
+// Bottom = near baseline (camera-side), Top = far baseline
+// Corners: BL=k1, BR=k2, near-service-L=k3, near-service-C=k4, near-service-R=k5
+// net-L=k6, net-R=k7, far-service-L=k8, far-service-C=k9, far-service-R=k10
+// far-BL=k11, far-BR=k12
+
+// Perspective quad corners (normalised 0-1 of canvas)
+const QUAD = {
+  BL:  {x:0.13, y:0.92}, // k1  near bottom-left
+  BR:  {x:0.87, y:0.92}, // k2  near bottom-right
+  TL:  {x:0.32, y:0.28}, // k11 far top-left
+  TR:  {x:0.68, y:0.28}, // k12 far top-right
+};
+
+// Lerp between two perspective-quad points
+function lerpPt(a, b, t) {
+  return { x: a.x + (b.x - a.x)*t, y: a.y + (b.y - a.y)*t };
+}
+
+// Map a normalised court coord (cx=0..1 width, cy=0..1 length from near)
+// to canvas normalised coords using bilinear interpolation on the quad
+function courtToCanvas(cx, cy) {
+  const L = lerpPt(QUAD.BL, QUAD.TL, cy);
+  const R = lerpPt(QUAD.BR, QUAD.TR, cy);
+  return lerpPt(L, R, cx);
+}
+
+// Padel court key y-positions (normalised 0=near, 1=far)
+// 20m total: service lines at 3m (0.15) and 17m (0.85). Net at 10m (0.5).
+const Y_NEAR  = 0.0;   // near baseline
+const Y_SVC_N = 0.15;  // near service line (3m from near baseline)
+const Y_NET   = 0.5;   // net (10m)
+const Y_SVC_F = 0.85;  // far service line (3m from far baseline)
+const Y_FAR   = 1.0;   // far baseline
+
+function drawCourtScene() {
+  const ctx = calibCtx;
+  ctx.clearRect(0, 0, cW, cH);
+
+  // Background
+  const bgGrad = ctx.createLinearGradient(0,0,0,cH);
+  bgGrad.addColorStop(0, '#12152A');
+  bgGrad.addColorStop(1, '#080A14');
+  ctx.fillStyle = bgGrad;
+  ctx.fillRect(0, 0, cW, cH);
+
+  // Court surface: correct perspective quad
+  const bl = courtToCanvas(0,0), br = courtToCanvas(1,0);
+  const tl = courtToCanvas(0,1), tr = courtToCanvas(1,1);
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(cW*bl.x, cH*bl.y);
+  ctx.lineTo(cW*br.x, cH*br.y);
+  ctx.lineTo(cW*tr.x, cH*tr.y);
+  ctx.lineTo(cW*tl.x, cH*tl.y);
+  ctx.closePath();
+  const cg = ctx.createLinearGradient(0, cH*tl.y, 0, cH*bl.y);
+  cg.addColorStop(0, '#1A4A82');
+  cg.addColorStop(1, '#2462B0');
+  ctx.fillStyle = cg;
+  ctx.fill();
+  ctx.restore();
+
+  // Helper: draw a court line between two court-space points
+  function cLine(cx1,cy1,cx2,cy2, w=1.5, col='rgba(255,255,255,0.88)') {
+    const p1 = courtToCanvas(cx1,cy1);
+    const p2 = courtToCanvas(cx2,cy2);
+    ctx.beginPath();
+    ctx.moveTo(cW*p1.x, cH*p1.y);
+    ctx.lineTo(cW*p2.x, cH*p2.y);
+    ctx.strokeStyle = col;
+    ctx.lineWidth = w;
+    ctx.stroke();
+  }
+
+  // Outer boundary lines
+  cLine(0,Y_NEAR, 1,Y_NEAR, 2);  // near baseline
+  cLine(0,Y_FAR,  1,Y_FAR,  2);  // far baseline
+  cLine(0,Y_NEAR, 0,Y_FAR,  2);  // left sideline
+  cLine(1,Y_NEAR, 1,Y_FAR,  2);  // right sideline
+
+  // Near service line (3m from near baseline)
+  cLine(0,Y_SVC_N, 1,Y_SVC_N);
+  // Far service line (3m from far baseline)
+  cLine(0,Y_SVC_F, 1,Y_SVC_F);
+  // Net line (midpoint)
+  cLine(0,Y_NET, 1,Y_NET, 2.5, 'rgba(255,255,255,0.97)');
+
+  // Centre service lines (split the service boxes only, not the 3m zones)
+  cLine(0.5,Y_SVC_N, 0.5,Y_NET);   // near half centre line
+  cLine(0.5,Y_NET,   0.5,Y_SVC_F); // far half centre line
+
+  // Score overlay: top-left corner, well inside canvas bounds
+  const sbX = cW*0.02, sbY = cH*0.04;
+  ctx.fillStyle = 'rgba(0,0,0,0.78)';
+  ctx.fillRect(sbX, sbY, 230, 48);
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = '10px Space Mono, monospace';
+  ctx.fillText('LEBRON/GALAN      7  6  15', sbX+8, sbY+17);
+  ctx.fillText('STUPACZUK/DI NENNO  6  5   0', sbX+8, sbY+35);
+
+  // Watermark: below score, above court surface
+  ctx.fillStyle = 'rgba(255,255,255,0.18)';
+  ctx.font = '11px Space Mono, monospace';
+  ctx.textAlign = 'center';
+  ctx.fillText('MILANO P1  ·  PREMIER PADEL', cW*0.5, cH*0.08);
+  ctx.textAlign = 'left';
+
+  // Static player silhouettes (calibration phase, not animated)
+  function drawSilhouette(cx, cy, col) {
+    const p = courtToCanvas(cx, cy);
+    const px = cW*p.x, py = cH*p.y;
+    const h = 52;
+    ctx.fillStyle = col;
+    // Head
+    ctx.beginPath();
+    ctx.arc(px, py-h, 9, 0, Math.PI*2);
+    ctx.fill();
+    // Body
+    ctx.fillRect(px-7, py-h+9, 14, h*0.52);
+    // Legs
+    ctx.fillRect(px-7, py-h*0.35, 5, h*0.38);
+    ctx.fillRect(px+2,  py-h*0.35, 5, h*0.38);
+  }
+  // Near side (camera side) = dark jersey, far side = white jersey
+  drawSilhouette(0.30, 0.08, '#1C1C2E'); // P1 near-left
+  drawSilhouette(0.70, 0.08, '#1C1C2E'); // P2 near-right
+  drawSilhouette(0.35, 0.60, '#EEEEEE'); // P3 far-left
+  drawSilhouette(0.65, 0.60, '#EEEEEE'); // P4 far-right
+
+  // Placed keypoints
+  calibPoints.forEach((pt, i) => {
+    ctx.beginPath();
+    ctx.arc(pt.x, pt.y, 14, 0, Math.PI*2);
+    ctx.strokeStyle = '#EF4444';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(239,68,68,0.22)';
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(pt.x, pt.y, 5, 0, Math.PI*2);
+    ctx.fillStyle = '#EF4444';
+    ctx.fill();
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = 'bold 9px Space Mono, monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText(String(i+1), pt.x, pt.y + 3);
+    ctx.textAlign = 'left';
+  });
+
+  // Next-point snap guide
+  if (calibPoints.length < 12) {
+    const next = EXPECTED_POS[calibPoints.length];
+    ctx.beginPath();
+    ctx.arc(cW*next.x, cH*next.y, 18, 0, Math.PI*2);
+    ctx.strokeStyle = 'rgba(0,229,192,0.45)';
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([4,3]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+}
+
+function onCalibClick(e) {
+  if (calibPoints.length >= 12) return;
+  const rect = calibCanvas.getBoundingClientRect();
+  const scaleX = cW / rect.width;
+  const scaleY = cH / rect.height;
+  const x = (e.clientX - rect.left) * scaleX;
+  const y = (e.clientY - rect.top) * scaleY;
+
+  // Snap assist: if within 60px of expected, snap to it
+  const exp = EXPECTED_POS[calibPoints.length];
+  const ex = cW*exp.x, ey = cH*exp.y;
+  const dist = Math.hypot(x-ex, y-ey);
+  const fx = dist < 80 ? ex + (x-ex)*0.3 : x;
+  const fy = dist < 80 ? ey + (y-ey)*0.3 : y;
+
+  calibPoints.push({x: fx, y: fy});
+  updateKeypointList();
+  drawCourtScene();
+
+  const count = calibPoints.length;
+  document.getElementById('pointCount').textContent = `${count} / 12 placed`;
+
+  if (count === 12) {
+    const btn = document.getElementById('submitBtn');
+    btn.style.opacity = '1';
+    btn.style.pointerEvents = 'auto';
+    showHomography();
+  }
+}
+
+function buildKeypointList() {
+  const list = document.getElementById('keypointList');
+  if (!list) return;
+  list.innerHTML = '';
+  KEYPOINT_DEFS.forEach((kp, i) => {
+    const div = document.createElement('div');
+    div.id = `kp-item-${i}`;
+    div.style.cssText = 'display:flex; align-items:center; gap:8px; padding:5px 8px; border-radius:4px; font-family:Space Mono,monospace; font-size:11px; color:#5A7089; transition:all 0.2s;';
+    div.innerHTML = `<span style="color:#5A7089; min-width:16px;">${i+1}.</span><span>${kp.id}: ${kp.label}</span>`;
+    list.appendChild(div);
+  });
+}
+
+function updateKeypointList() {
+  KEYPOINT_DEFS.forEach((kp, i) => {
+    const el = document.getElementById(`kp-item-${i}`);
+    if (!el) return;
+    if (i < calibPoints.length) {
+      el.style.color = '#00E5C0';
+      el.style.background = 'rgba(0,229,192,0.06)';
+      el.querySelector('span:first-child').style.color = '#00E5C0';
+    } else if (i === calibPoints.length) {
+      el.style.color = '#F0F6FF';
+      el.style.background = 'rgba(255,255,255,0.05)';
+      el.querySelector('span:first-child').style.color = '#7B61FF';
+    }
+  });
+}
+
+function showHomography() {
+  // Fake but realistic 3x3 homography matrix
+  const H = [
+    [0.8432, -0.1247, 312.4],
+    [0.2156,  0.9341, -48.7],
+    [0.0003, -0.0001,  1.0  ]
+  ];
+  let html = '';
+  H.forEach(row => {
+    html += row.map(v => `<span style="display:inline-block;width:72px;text-align:right;">${v.toFixed(4)}</span>`).join('') + '<br>';
+  });
+  document.getElementById('homogMatrix').innerHTML = html;
+  document.getElementById('reproj').textContent = '1.8 px';
+  document.getElementById('homogPanel').style.display = 'block';
+}
+
+function calibSubmit() {
+  document.getElementById('calibResult').style.display = 'block';
+  drawSrcCanvas();
+  drawDstCanvas();
+  document.getElementById('calibResult').scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+function drawSrcCanvas() {
+  const c = document.getElementById('srcCanvas');
+  if (!c) return;
+  c.width = 440; c.height = 248;
+  const ctx = c.getContext('2d');
+  // Copy court scene scaled
+  ctx.drawImage(calibCanvas, 0, 0, 440, 248);
+  // Draw keypoint markers
+  calibPoints.forEach((pt, i) => {
+    const sx = pt.x * 440/cW;
+    const sy = pt.y * 248/cH;
+    ctx.beginPath();
+    ctx.arc(sx, sy, 5, 0, Math.PI*2);
+    ctx.fillStyle = '#EF4444';
+    ctx.fill();
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 8px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText(String(i+1), sx, sy+3);
+    ctx.textAlign = 'left';
+  });
+}
+
+// Shared top-down padel court drawer (correct 10m x 20m proportions)
+function drawTopDownCourt(ctx, X, Y, CW, CH) {
+  ctx.fillStyle = '#1E5090';
+  ctx.fillRect(X, Y, CW, CH);
+  function tl(x1,y1,x2,y2,w,col){
+    ctx.beginPath();
+    ctx.moveTo(X+CW*x1, Y+CH*y1);
+    ctx.lineTo(X+CW*x2, Y+CH*y2);
+    ctx.strokeStyle=col||'rgba(255,255,255,0.92)'; ctx.lineWidth=w||1; ctx.stroke();
+  }
+  tl(0,0,1,0,2); tl(0,1,1,1,2); tl(0,0,0,1,2); tl(1,0,1,1,2);
+  tl(0,0.5,1,0.5,2.5,'rgba(255,255,255,1)');  // net at 10m
+  tl(0,0.15,1,0.15);   // near service line 3m from near baseline
+  tl(0,0.85,1,0.85);   // far service line 3m from far baseline
+  tl(0.5,0.15,0.5,0.5); // centre service near half
+  tl(0.5,0.5,0.5,0.85); // centre service far half
+  ctx.fillStyle='rgba(0,229,192,0.7)';
+  ctx.font='8px Space Mono,monospace';
+  ctx.textAlign='center';
+  ctx.fillText('NET', X+CW*0.5, Y+CH*0.5-4);
+  ctx.textAlign='left';
+}
+
+function drawDstCanvas() {
+  const c = document.getElementById('dstCanvas');
+  if (!c) return;
+  c.width = 440; c.height = 248;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#0D1117';
+  ctx.fillRect(0,0,440,248);
+  // 10m wide x 20m long court in portrait
+  const CW = 100, CH = 208;
+  const offX = Math.round((440-CW)/2), offY = Math.round((248-CH)/2);
+  drawTopDownCourt(ctx, offX, offY, CW, CH);
+  // Correct keypoint positions (y: 0=far, 1=near/camera)
+  const kpNorm = [
+    {x:0,y:1},{x:1,y:1},
+    {x:0,y:0.85},{x:0.5,y:0.85},{x:1,y:0.85},
+    {x:0,y:0.5},{x:1,y:0.5},
+    {x:0,y:0.15},{x:0.5,y:0.15},{x:1,y:0.15},
+    {x:0,y:0},{x:1,y:0},
+  ];
+  kpNorm.forEach((pt, i) => {
+    const px = offX + CW*pt.x;
+    const py = offY + CH*pt.y;
+    ctx.beginPath();
+    ctx.arc(px, py, 5, 0, Math.PI*2);
+    ctx.fillStyle = '#00E5C0';
+    ctx.fill();
+    ctx.fillStyle = '#0D1117';
+    ctx.font = 'bold 6px monospace';
+    ctx.textAlign='center';
+    ctx.fillText(String(i+1), px, py+2);
+    ctx.textAlign='left';
+  });
+  ctx.fillStyle='rgba(255,255,255,0.28)';
+  ctx.font='8px monospace';
+  ctx.textAlign='center';
+  ctx.fillText('COURT CRS (10m × 20m)', 220, offY+CH+14);
+  ctx.textAlign='left';
+}
+function calibUndo() {
+  if (calibPoints.length === 0) return;
+  calibPoints.pop();
+  updateKeypointList();
+  drawCourtScene();
+  document.getElementById('pointCount').textContent = `${calibPoints.length} / 12 placed`;
+  const btn = document.getElementById('submitBtn');
+  btn.style.opacity = '0.3';
+  btn.style.pointerEvents = 'none';
+  document.getElementById('homogPanel').style.display = 'none';
+  document.getElementById('calibResult').style.display = 'none';
+}
+
+function calibReset() {
+  calibPoints = [];
+  updateKeypointList();
+  drawCourtScene();
+  document.getElementById('pointCount').textContent = '0 / 12 placed';
+  const btn = document.getElementById('submitBtn');
+  btn.style.opacity = '0.3';
+  btn.style.pointerEvents = 'none';
+  document.getElementById('homogPanel').style.display = 'none';
+  document.getElementById('calibResult').style.display = 'none';
+  document.getElementById('trackingDemo').style.display = 'none';
+}
+
+function advanceToTracking() {
+  document.getElementById('trackingDemo').style.display = 'block';
+  initDetectionCanvases();
+  document.getElementById('trackingDemo').scrollIntoView({behavior:'smooth'});
+}
+
+// ── DETECTION SIMULATION ──
+let detPlayers = [];
+let detBallTrail = [];
+let detFrame = 0;
+let detRunning = false;
+
+function initDetectionCanvases() {
+  const dc = document.getElementById('detectionCanvas');
+  const pc = document.getElementById('projectionCanvas');
+  if (!dc || !pc) return;
+  dc.width = 440; dc.height = 248;
+  pc.width = 440; pc.height = 248;
+  drawDetectionFrame(dc.getContext('2d'), 0);
+  drawProjectionFrame(pc.getContext('2d'), []);
+}
+
+function drawDetectionFrame(ctx, frame) {
+  const DW = 440, DH = 248;
+  ctx.clearRect(0,0,DW,DH);
+
+  // Draw court background (scaled from calibCanvas)
+  ctx.fillStyle = '#0A0E14';
+  ctx.fillRect(0,0,DW,DH);
+  if (calibCanvas && calibCanvas.width > 0) {
+    ctx.drawImage(calibCanvas, 0, 0, DW, DH);
+  }
+
+  const t = frame / 50;
+
+  // Player base positions (court-space cx,cy) + animation offsets
+  const playerDefs = [
+    {bcx:0.30, bcy:0.08, dcx:Math.sin(t*0.9)*0.04, dcy:Math.cos(t*0.6)*0.02, col:'#FF6B6B', id:'P1', jersey:'#1C1C2E'},
+    {bcx:0.70, bcy:0.08, dcx:Math.sin(t*0.7)*0.04, dcy:Math.cos(t*0.8)*0.02, col:'#00E5C0', id:'P2', jersey:'#1C1C2E'},
+    {bcx:0.35, bcy:0.60, dcx:Math.sin(t*1.1)*0.05, dcy:Math.cos(t*0.9)*0.03, col:'#7B61FF', id:'P3', jersey:'#EEEEEE'},
+    {bcx:0.65, bcy:0.60, dcx:Math.sin(t*0.9)*0.05, dcy:Math.cos(t*1.1)*0.03, col:'#FFB347', id:'P4', jersey:'#EEEEEE'},
+  ];
+
+  const players = playerDefs.map(p => {
+    const cx = p.bcx + p.dcx;
+    const cy = p.bcy + p.dcy;
+    // Convert court-space to detection canvas pixel space
+    // Using same perspective quad mapping scaled to DW x DH
+    const qbl = {x:0.13*DW, y:0.92*DH};
+    const qbr = {x:0.87*DW, y:0.92*DH};
+    const qtl = {x:0.32*DW, y:0.28*DH};
+    const qtr = {x:0.68*DW, y:0.28*DH};
+    const L = {x: qbl.x+(qtl.x-qbl.x)*cy, y: qbl.y+(qtl.y-qbl.y)*cy};
+    const R = {x: qbr.x+(qtr.x-qbr.x)*cy, y: qbr.y+(qtr.y-qbr.y)*cy};
+    const px = L.x + (R.x-L.x)*cx;
+    const py = L.y + (R.y-L.y)*cx;
+    return {...p, px, py, cx, cy};
+  });
+
+  // Draw players with animated silhouettes + bounding boxes
+  players.forEach(p => {
+    const px = p.px, py = p.py;
+    // Scale box/silhouette by perspective depth (cy=0 is far/small, cy=1 is near/large)
+    const depthScale = 0.55 + p.cy * 0.6;
+    const bw = Math.round(44 * depthScale);
+    const bh = Math.round(68 * depthScale);
+    const h  = Math.round(52 * depthScale);
+
+    // Silhouette (moves with bounding box)
+    ctx.fillStyle = p.jersey;
+    // Head
+    ctx.beginPath();
+    ctx.arc(px, py - h, Math.round(8*depthScale), 0, Math.PI*2);
+    ctx.fill();
+    // Body
+    ctx.fillRect(px - Math.round(6*depthScale), py - h + Math.round(8*depthScale), Math.round(12*depthScale), Math.round(h*0.5));
+    // Legs
+    ctx.fillRect(px - Math.round(6*depthScale), py - Math.round(h*0.35), Math.round(5*depthScale), Math.round(h*0.38));
+    ctx.fillRect(px + Math.round(2*depthScale), py - Math.round(h*0.35), Math.round(5*depthScale), Math.round(h*0.38));
+
+    // Bounding box
+    ctx.strokeStyle = p.col;
+    ctx.lineWidth = 2;
+    ctx.strokeRect(px - bw/2, py - bh, bw, bh);
+
+    // Confidence label bar
+    ctx.fillStyle = p.col;
+    ctx.fillRect(px - bw/2, py - bh - 16, bw, 16);
+    ctx.fillStyle = '#000';
+    ctx.font = `bold ${Math.round(8*depthScale+1)}px monospace`;
+    const conf = (0.88 + (Math.sin(t*7.3+p.bcx*10)*0.05)).toFixed(2);
+    ctx.fillText(`${p.id} ${conf}`, px - bw/2 + 3, py - bh - 4);
+
+    // Wrist keypoint dot
+    ctx.beginPath();
+    ctx.arc(px + bw*0.25, py - bh*0.38, 3, 0, Math.PI*2);
+    ctx.fillStyle = p.col;
+    ctx.fill();
+  });
+
+  // Ball trajectory
+  const bx = DW*(0.50 + Math.sin(t*2.1)*0.14);
+  const by = DH*(0.48 + Math.cos(t*1.7)*0.10);
+  // Trail
+  for(let i=1; i<=4; i++) {
+    const tx = DW*(0.50 + Math.sin((t-i*0.08)*2.1)*0.14);
+    const ty = DH*(0.48 + Math.cos((t-i*0.08)*1.7)*0.10);
+    ctx.beginPath();
+    ctx.arc(tx, ty, 3-i*0.4, 0, Math.PI*2);
+    ctx.fillStyle = `rgba(255,255,0,${0.25-i*0.05})`;
+    ctx.fill();
+  }
+  ctx.beginPath();
+  ctx.arc(bx, by, 5, 0, Math.PI*2);
+  ctx.fillStyle = '#FFFF00';
+  ctx.fill();
+  ctx.strokeStyle = '#fff';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+
+  return players;
+}
+
+function drawProjectionFrame(ctx, playerPositions) {
+  const DW = 440, DH = 248;
+  ctx.fillStyle = '#0D1117';
+  ctx.fillRect(0,0,DW,DH);
+  // Portrait padel court (10m x 20m correct aspect)
+  const CW = 110, CH = 220;
+  const offX = Math.round((DW-CW)/2), offY = Math.round((DH-CH)/2);
+  drawTopDownCourt(ctx, offX, offY, CW, CH);
+
+  playerPositions.forEach(p => {
+    // Map from court-space (cx=0..1, cy=0..1 near-to-far) to top-down canvas
+    // In top-down: x maps to width, cy maps inverted (near=bottom)
+    const px = offX + CW * p.cx;
+    const py = offY + CH * (1 - p.cy); // invert: near=bottom
+    const clampX = Math.min(Math.max(px, offX+8), offX+CW-8);
+    const clampY = Math.min(Math.max(py, offY+8), offY+CH-8);
+    // Glow
+    ctx.beginPath();
+    ctx.arc(clampX, clampY, 11, 0, Math.PI*2);
+    ctx.fillStyle = p.col + '40';
+    ctx.fill();
+    // Dot
+    ctx.beginPath();
+    ctx.arc(clampX, clampY, 7, 0, Math.PI*2);
+    ctx.fillStyle = p.col;
+    ctx.fill();
+    // Label
+    ctx.fillStyle='#fff';
+    ctx.font='bold 7px monospace';
+    ctx.textAlign='center';
+    ctx.fillText(p.id, clampX, clampY+3);
+    ctx.textAlign='left';
+  });
+}
+function runDetectionSim() {
+  if (detRunning) return;
+  detRunning = true;
+  const btn = document.getElementById('runDetBtn');
+  btn.textContent = '⏸ Running...';
+  btn.style.opacity='0.6';
+  const dc = document.getElementById('detectionCanvas');
+  const pc = document.getElementById('projectionCanvas');
+  const log = document.getElementById('detectionLog');
+  const dctx = dc.getContext('2d');
+  const pctx = pc.getContext('2d');
+  const strokes = ['Drive','Volley','Bandeja','Vibora','Smash','Lob','Wall Shot'];
+  let frame = 0;
+  const anim = setInterval(() => {
+    const players = drawDetectionFrame(dctx, frame);
+    drawProjectionFrame(pctx, players);
+    if (frame % 8 === 0) {
+      const p = ['P1','P2','P3','P4'][Math.floor(Math.random()*4)];
+      const s = strokes[Math.floor(Math.random()*strokes.length)];
+      const conf = (0.72 + Math.random()*0.25).toFixed(2);
+      const entry = document.createElement('div');
+      entry.style.cssText='display:flex;justify-content:space-between;border-bottom:1px solid rgba(30,42,56,0.4);padding:2px 0;';
+      entry.innerHTML=`<span>frame_${String(frame).padStart(4,'0')}</span><span style="color:#F0F6FF;">${p}</span><span style="color:#7B61FF;">${s}</span><span style="color:#00E5C0;">${conf}</span>`;
+      log.appendChild(entry);
+      log.scrollTop = log.scrollHeight;
+    }
+    frame++;
+    if (frame > 180) {
+      clearInterval(anim);
+      detRunning = false;
+      btn.textContent = '▶ Run Again';
+      btn.style.opacity='1';
+      // Scroll to heatmap section
+      setTimeout(() => showHeatmapSection(), 600);
+    }
+  }, 33);
+}
+
+function showHeatmapSection() {
+  document.querySelector('#demo').scrollIntoView({behavior:'smooth'});
+}
+
+// Init calibration canvas after DOM ready
+document.addEventListener('DOMContentLoaded', () => {
+  setTimeout(initCalibCanvas, 100);
+});
+// Also init immediately if DOM already loaded
+if (document.readyState !== 'loading') {
+  setTimeout(initCalibCanvas, 100);
+}
+</script>
+</body>
+</html>
