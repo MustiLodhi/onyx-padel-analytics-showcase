@@ -18,7 +18,7 @@ This repository contains the **interactive case study page** — a demo showcase
 
 ## Live Demo
 
-[Click here to view the ONYX Interactive Case Study](https://mustilodhi.github.io/onyx-padel-analytics-showcase/)
+[Click here to view the ONYX Interactive Case Study](https://mustilodhi.github.io/onyx-padel-analytics-showcase/index.html)
 
 ## Tech
 
