@@ -1,2 +1,32 @@
-# onyx-padel-analytics-showcase
-Interactive case study for ONYX: a computer vision framework for automated padel court analytics. Demo showcase of court calibration and player/ball tracking
+# ONYX — Spatiotemporal AI Framework for Padel Analytics
+
+Interactive case study and demo showcase for ONYX, a computer vision system that automates padel court analytics from video footage.
+
+## About ONYX
+
+ONYX removes the need for manual video annotation in padel match analysis by automatically calibrating court geometry and tracking player and ball movement in real time, generating structured match data and analytics.
+
+This was a team project. I co-developed the system, contributing the core **court detection**, **player tracking**, and **scoring engine** modules.
+
+**Recognition:**
+- Best Industrial Project — NUST IGIS
+- 1st Prize — NUST School of Civil and Environmental Engineering industrial project competition
+
+## What's in this repo
+
+This repository contains the **interactive case study page** — a demo showcase walking through the court calibration and player detection components of ONYX. It is not the full production codebase.
+
+## Live Demo
+
+[Click here to view the ONYX Interactive Case Study](https://mustilodhi.github.io/onyx-padel-analytics-showcase/)
+
+## Tech
+
+- Computer vision / video processing
+- Court geometry calibration
+- Player and ball tracking
+- HTML/CSS/JS interactive demo page
+
+## Contact
+
+Interested in the project or in working together? Reach out via [Upwork profile link] or [email].
